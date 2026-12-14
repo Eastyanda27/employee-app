@@ -87,3 +87,27 @@ php -S localhost:8000 -t public public/index.php
 ```
 
 Buka http://localhost:8000. Cek koneksi database di http://localhost:8000/api/health.
+
+## API
+
+Dokumentasi lengkap (Swagger UI): http://localhost:8000/docs (spec: `public/openapi.yaml`).
+
+Setiap tabel punya 5 endpoint, contoh untuk `position`:
+
+| Method | URL                         | Keterangan |
+|--------|-----------------------------|------------|
+| GET    | `/api/position?search=`     | daftar     |
+| GET    | `/api/position/{id}`        | detail     |
+| POST   | `/api/position/add`         | tambah     |
+| POST   | `/api/position/update/{id}` | ubah       |
+| POST   | `/api/position/delete/{id}` | hapus      |
+
+Nama resource: `marital-status`, `gender-type`, `position`, `office`, `departments`, `plafond`, `branch`,
+`karyawan`, `detail-karyawan`, `anggota`. Tambahan: `GET /api/departments/tree` dan
+`GET /api/laporan/plafond-per-cabang`.
+
+- `karyawan` menyimpan data karyawan + detailnya sekaligus (`usp_Karyawan_Save`, satu transaksi),
+  dan daftarnya pakai paging: `?search=&branch=&active=&page=&pageSize=`.
+- Hapus `anggota` hanya mengisi `void = 1` (soft delete).
+- Response selalu `{ "status", "message", "data" }`. Validasi gagal = 422 (error per field di `data`),
+  data tidak ditemukan = 404, konflik (duplikat / masih dipakai / referensi tidak ada) = 409.

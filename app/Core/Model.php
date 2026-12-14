@@ -52,4 +52,14 @@ abstract class Model
     {
         return $this->query($sql, $params)[0] ?? null;
     }
+
+    /** Nilai checkbox/boolean dari form atau JSON jadi 0/1 untuk kolom bit. */
+    protected function bit(mixed $value, int $default = 0): int
+    {
+        if ($value === null) {
+            return $default;
+        }
+
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
+    }
 }

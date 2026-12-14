@@ -994,7 +994,8 @@ BEGIN
           AND (@Search IS NULL
                OR KaryawanID LIKE '%' + @Search + '%'
                OR NamaLengkap LIKE '%' + @Search + '%'
-               OR EmailAddress LIKE '%' + @Search + '%');
+               OR EmailAddress LIKE '%' + @Search + '%')
+        OPTION (RECOMPILE); -- filter opsional: plan dibuat ulang sesuai nilai parameter
 
         SELECT @TotalRows = COUNT(*) FROM #Filtered;
 

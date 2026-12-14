@@ -53,12 +53,37 @@ Semua script aman dijalankan ulang.
 ```bash
 sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\01_schema.sql
 sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\sample_data.sql
+sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\02_index.sql -o NUL
 ```
 
 | File               | Isi                                                                    |
 |--------------------|------------------------------------------------------------------------|
 | `01_schema.sql`    | Database `DB_TestDeveloper` (compatibility level 130), 10 tabel, PK, FK, DEFAULT, CHECK |
 | `sample_data.sql`  | Data contoh: master data, 12 karyawan beserta detailnya, 10 anggota    |
+| `02_index.sql`     | 6 index (alasan di komentar SQL), 10.000 karyawan dummy `DMY00001`–`DMY10000`, query uji execution plan |
+
+### Execution plan
+
+Query uji di akhir `02_index.sql`:
+
+```sql
+SELECT KaryawanID, BranchID, Dept_ID, PositionID
+FROM dbo.Karyawan
+WHERE Isactive = 1
+  AND BranchID = 'JKT01';
+```
+
+Dengan 10.012 baris di `Karyawan`, plan memakai **Index Seek** pada `IX_Karyawan_Isactive_BranchID`
+(seek predicate `Isactive = 1 AND BranchID = 'JKT01'`), bukan Table Scan. Tidak ada Key Lookup karena
+semua kolom yang dipilih tercakup oleh key, `INCLUDE (Dept_ID, PositionID)`, dan clustered key `KaryawanID`.
+
+Plan ditampilkan dengan `SET SHOWPLAN_TEXT ON` lewat [docs/explain-plan.sql](docs/explain-plan.sql):
+
+```bash
+sqlcmd -S localhost\SQLEXPRESS -U sa -d DB_TestDeveloper -I -W -i docs\explain-plan.sql
+```
+
+![Execution plan Index Seek](docs/execution-plan.png)
 
 ### Penyesuaian tipe kolom
 
@@ -92,6 +117,7 @@ Buka `http://localhost:8000`. Cek koneksi database di `http://localhost:8000/api
 
 ```
 database/        Script SQL (schema, index, view, stored procedure) dan data contoh
+docs/            Screenshot execution plan
 app/
   Core/          Env loader, koneksi database, router, helper respons JSON
   Controllers/   Controller halaman dan API

@@ -1,0 +1,16 @@
+# Environment / secrets (jangan di-commit, pakai .env.example sebagai acuan)
+.env
+
+# Dependencies
+vendor/
+node_modules/
+
+# Logs & cache
+storage/logs/*.log
+storage/cache/*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

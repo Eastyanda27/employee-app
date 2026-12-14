@@ -1,0 +1,83 @@
+# Employee App — Master Data Karyawan
+
+Aplikasi master data karyawan (10 tabel) dari database sampai tampilan, untuk Test Developer Staff.
+
+Status: inisialisasi project.
+
+## Tech stack
+
+| Komponen        | Versi / pilihan                                                          |
+|-----------------|--------------------------------------------------------------------------|
+| Backend         | PHP 8.3 native (tanpa framework), pola MVC sederhana                     |
+| Driver database | `pdo_sqlsrv` 5.13 + ODBC Driver 17 for SQL Server                        |
+| Database        | SQL Server, database `DB_TestDeveloper` dengan compatibility level 130 (SQL Server 2016) |
+| Front end       | Bootstrap 5 + JavaScript vanilla (`fetch`), tanpa reload halaman         |
+| Version control | Git + GitHub                                                             |
+
+> **Catatan versi SQL Server.** Mesin pengembangan memakai SQL Server 2022 Express karena installer
+> 2016 tidak lagi tersedia lewat winget. Database diset ke `COMPATIBILITY_LEVEL = 130`, dan semua script
+> hanya memakai fitur yang ada di SQL Server 2016 (tanpa CTE, `STRING_AGG`, `TRIM`, `CONCAT_WS`,
+> `CREATE OR ALTER`), sehingga tetap bisa dijalankan di SQL Server 2016.
+
+## Prasyarat
+
+1. PHP 8.1–8.3 dengan ekstensi `pdo_sqlsrv` dan `sqlsrv` aktif
+   (unduh dari [microsoft/msphpsql releases](https://github.com/microsoft/msphpsql/releases),
+   salin `php_pdo_sqlsrv_83_nts_x64.dll` dan `php_sqlsrv_83_nts_x64.dll` ke folder `ext`,
+   lalu tambahkan `extension=pdo_sqlsrv_83_nts_x64` dan `extension=sqlsrv_83_nts_x64` di `php.ini`).
+2. [ODBC Driver 17 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server).
+3. SQL Server 2016 atau lebih baru dengan SQL Server Authentication (mixed mode) aktif.
+4. `sqlcmd` atau SQL Server Management Studio untuk menjalankan script `.sql`.
+
+Cek ekstensi PHP:
+
+```bash
+php -m | findstr sqlsrv
+```
+
+## Instalasi
+
+```bash
+git clone https://github.com/Eastyanda27/employee-app.git
+cd employee-app
+cp .env.example .env      # Windows: copy .env.example .env
+```
+
+Isi `DB_HOST`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env` sesuai SQL Server Anda.
+
+## Menjalankan
+
+```bash
+php -S localhost:8000 -t public public/index.php
+```
+
+Buka `http://localhost:8000`. Cek koneksi database di `http://localhost:8000/api/health`.
+
+## Struktur folder
+
+```
+app/
+  Core/          Env loader, koneksi database, router, helper respons JSON
+  Controllers/   Controller halaman dan API
+  Views/         Template HTML
+  bootstrap.php  Autoloader, .env, error handler
+  routes.php     Daftar route (GET untuk baca, POST untuk tambah/ubah/hapus)
+public/
+  index.php      Front controller
+```
+
+## Tahapan pengerjaan
+
+| Tahap | Isi                                                              | Branch               |
+|-------|------------------------------------------------------------------|----------------------|
+| 0     | Inisialisasi project (kerangka PHP, `.gitignore`, `.env.example`) | `main`               |
+| 1     | Schema 10 tabel + constraint (`01_schema.sql`)                   | `feature/database`   |
+| 2     | Index + 10.000 data dummy + execution plan (`02_index.sql`)      | `feature/database`   |
+| 3     | View (`03_views.sql`)                                            | `feature/database`   |
+| 4     | Stored procedure (`04_procedures.sql`), merge `--no-ff` ke `main` | `feature/database`   |
+| 5     | Core backend: base model, validasi, pemetaan error 409/422       | `feature/backend`    |
+| 6     | 10 model + 10 controller API                                     | `feature/backend`    |
+| 7     | Layout, menu, fungsi `api()` dan komponen CRUD generik           | `feature/frontend`   |
+| 8     | Halaman 10 master data + form Karyawan                           | `feature/frontend`   |
+| 9     | Latihan Git (conflict, stash, cherry-pick, rebase, revert)       | beberapa             |
+| 10    | README final, jawaban Git, `git-log.txt`, tag `v1.0.0`           | `main`               |

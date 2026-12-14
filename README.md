@@ -54,6 +54,7 @@ Semua script aman dijalankan ulang.
 sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\01_schema.sql
 sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\sample_data.sql
 sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\02_index.sql -o NUL
+sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\03_views.sql
 ```
 
 | File               | Isi                                                                    |
@@ -61,6 +62,19 @@ sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\02_index.sql -
 | `01_schema.sql`    | Database `DB_TestDeveloper` (compatibility level 130), 10 tabel, PK, FK, DEFAULT, CHECK |
 | `sample_data.sql`  | Data contoh: master data, 12 karyawan beserta detailnya, 10 anggota    |
 | `02_index.sql`     | 6 index (alasan di komentar SQL), 10.000 karyawan dummy `DMY00001`–`DMY10000`, query uji execution plan |
+| `03_views.sql`     | `vw_KaryawanLengkap`, `vw_AnggotaPlafond`, indexed view `vw_JumlahKaryawanPerCabang` |
+
+### Catatan view
+
+- **Nama lengkap** disusun dari `FirstName`, `MiddleName`, dan `LastName`. Setiap bagian hanya diberi
+  spasi pembuka jika terisi, jadi tidak pernah `NULL` dan tidak ada spasi ganda. Karyawan tanpa
+  `DetailKaryawan` (misalnya data dummy) bernama `-`.
+- **`vw_JumlahKaryawanPerCabang`** adalah indexed view (`WITH SCHEMABINDING`, `COUNT_BIG(*)`, unique
+  clustered index `UCX_vw_JumlahKaryawanPerCabang`). Karena indexed view tidak mengizinkan `OUTER JOIN`,
+  cabang tanpa karyawan aktif tidak muncul. Di edisi Express/Standard, baca view ini dengan
+  `WITH (NOEXPAND)` agar index-nya dipakai.
+- Script yang mengubah `Karyawan` atau `Branch` harus berjalan dengan `ANSI_NULLS` dan `QUOTED_IDENTIFIER`
+  `ON`, karena tabel itu dipakai indexed view. Opsi ini default di koneksi ODBC/`pdo_sqlsrv`.
 
 ### Execution plan
 
@@ -135,7 +149,7 @@ public/
 | 0     | Inisialisasi project (kerangka PHP, `.gitignore`, `.env.example`) | `main`               |
 | 1     | Schema 10 tabel + constraint (`01_schema.sql`) + data contoh     | `feature/database`   |
 | 2     | Index + 10.000 data dummy + execution plan (`02_index.sql`)      | `feature/database`   |
-| 3     | View (`03_views.sql`)                                            | `feature/database`   |
+| 3     | View + indexed view (`03_views.sql`)                             | `feature/database`   |
 | 4     | Stored procedure (`04_procedures.sql`), merge `--no-ff` ke `main` | `feature/database`   |
 | 5     | Core backend: base model, validasi, pemetaan error 409/422       | `feature/backend`    |
 | 6     | 10 model + 10 controller API                                     | `feature/backend`    |

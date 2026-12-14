@@ -9,17 +9,17 @@ use App\Controllers\DetailKaryawanController;
 use App\Controllers\DocsController;
 use App\Controllers\GenderTypeController;
 use App\Controllers\HealthController;
-use App\Controllers\HomeController;
 use App\Controllers\KaryawanController;
 use App\Controllers\MaritalStatusController;
 use App\Controllers\OfficeController;
+use App\Controllers\PageController;
 use App\Controllers\PlafondController;
 use App\Controllers\PositionController;
 
 /** @var App\Core\Router $router */
 
 // Halaman
-$router->get('/', [HomeController::class, 'index']);
+$router->get('/', [PageController::class, 'index']);
 $router->get('/docs', [DocsController::class, 'index']);
 
 // API
@@ -49,3 +49,6 @@ foreach ($resources as $name => $controller) {
     $router->post("/api/$name/update/{id}", [$controller, 'update']);
     $router->post("/api/$name/delete/{id}", [$controller, 'destroy']);
 }
+
+// halaman per tabel (/karyawan, /position, ...). Paling akhir supaya tidak menangkap route lain.
+$router->get('/{page}', [PageController::class, 'show']);

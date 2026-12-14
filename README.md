@@ -2,7 +2,7 @@
 
 Aplikasi master data karyawan (10 tabel) untuk Test Developer Staff.
 
-Status: backend API selesai.
+Status: selesai (v1.0.0).
 
 ## Tech stack
 
@@ -46,7 +46,7 @@ sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -i database\04_procedures.sql
 
 - `01_schema.sql` - database dan 10 tabel + PK, FK, default, check
 - `sample_data.sql` - data contoh (master, 12 karyawan, 10 anggota)
-- `02_index.sql` - index + 10.000 data dummy karyawan
+- `02_index.sql` - index + 10.000 data dummy karyawan (beserta data pribadinya di `DetailKaryawan`)
 - `03_views.sql` - `vw_KaryawanLengkap`, `vw_AnggotaPlafond`, `vw_JumlahKaryawanPerCabang` (indexed view)
 - `04_procedures.sql` - stored procedure CRUD 10 tabel + prosedur khusus
 
@@ -87,6 +87,7 @@ php -S localhost:8000 -t public public/index.php
 ```
 
 Buka http://localhost:8000. Menu di samping kiri berisi halaman untuk 10 tabel.
+Halaman Karyawan memakai satu form untuk data karyawan dan detailnya (nama, email, dsb.).
 Cek koneksi database di http://localhost:8000/api/health.
 
 ## API
@@ -112,3 +113,45 @@ Nama resource: `marital-status`, `gender-type`, `position`, `office`, `departmen
 - Hapus `anggota` hanya mengisi `void = 1` (soft delete).
 - Response selalu `{ "status", "message", "data" }`. Validasi gagal = 422 (error per field di `data`),
   data tidak ditemukan = 404, konflik (duplikat / masih dipakai / referensi tidak ada) = 409.
+
+## Git
+
+Branch: `main`, `feature/database`, `feature/backend`, `feature/frontend`, `docs/final-readme`.
+Tiap bagian dikerjakan di branch sendiri lalu di-merge ke `main` dengan `--no-ff`.
+Riwayat commit ada di [git-log.txt](git-log.txt), versi akhir diberi tag `v1.0.0`.
+
+Yang dipraktikkan selama pengerjaan:
+
+- `.env` sempat ikut ter-commit, lalu dikeluarkan dari tracking dengan `git rm --cached .env`
+  (file lokalnya tetap ada dan sudah masuk `.gitignore`).
+- Konflik README: `feature/backend` dan `feature/frontend` sama-sama mengubah baris `Status:`.
+  Merge pertama dibatalkan dengan `git merge --abort`, lalu di-merge ulang dan konfliknya diselesaikan manual.
+- `git commit --amend` untuk memperbaiki commit terakhir, `git stash` untuk menyimpan perubahan sebelum merge.
+- `git restore`, `git restore --staged`, `git reset --soft`, `git reset --mixed`, dan `git revert`.
+- `git cherry-pick` commit data pribadi karyawan dummy dari `main` ke `feature/frontend`.
+- `git rebase main` di branch `docs/final-readme` sebelum di-merge.
+- `git pull --rebase`, `git push origin --all`, `git push origin --tags`.
+
+### Pertanyaan
+
+**`git fetch` vs `git pull`**
+`fetch` hanya mengunduh commit baru dari remote ke `origin/<branch>`; branch lokal tidak berubah, jadi
+perubahannya bisa dicek dulu (misalnya `git log main..origin/main`). `pull` adalah `fetch` lalu langsung
+`merge` (atau `rebase` kalau pakai `--rebase`) ke branch yang sedang aktif.
+
+**`git reset --hard` vs `git revert`**
+`reset --hard <commit>` memundurkan branch ke commit tersebut dan membuang semua perubahan sesudahnya,
+termasuk yang belum di-commit. History-nya berubah, jadi berbahaya untuk commit yang sudah di-push.
+`revert <commit>` membuat commit baru yang membalik perubahan commit tersebut, history lama tetap ada,
+sehingga aman dipakai di branch yang sudah di-push.
+
+**merge vs rebase**
+Merge menggabungkan dua branch lewat merge commit; history asli tetap utuh dan terlihat bercabang.
+Rebase memindahkan commit-commit sebuah branch ke atas ujung branch lain sehingga history lurus,
+tapi hash commit-nya berubah. Karena itu rebase sebaiknya hanya untuk branch sendiri yang belum dipakai orang lain.
+
+**`git reflog`**
+Reflog mencatat setiap perpindahan HEAD di repo lokal (commit, checkout, reset, rebase, merge).
+Kalau ada commit yang "hilang" karena `reset --hard` atau rebase yang salah, hash-nya bisa dicari di
+`git reflog` lalu dikembalikan dengan `git reset --hard HEAD@{n}` atau `git branch <nama> <hash>`.
+Reflog hanya ada di lokal dan tidak ikut di-push.

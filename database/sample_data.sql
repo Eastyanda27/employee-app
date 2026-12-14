@@ -1,14 +1,9 @@
-/* =====================================================================
-   sample_data.sql
-   Data contoh untuk DB_TestDeveloper. Jalankan setelah 01_schema.sql.
-
-   Aman dijalankan berulang: setiap INSERT hanya menambah baris yang
-   belum ada (WHERE NOT EXISTS). ModifiedDate tidak diisi manual,
-   memakai DEFAULT GETDATE().
-   ===================================================================== */
+/*
+  sample_data.sql - data contoh, jalankan setelah 01_schema.sql.
+  Hanya insert baris yang belum ada, jadi aman dijalankan ulang.
+*/
 
 SET NOCOUNT ON;
-SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
@@ -61,9 +56,7 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM dbo.TblOffice t WHERE t.OfficeID = v.ID);
 GO
 
-/* --- Departments (4 level, untuk uji usp_Departments_GetTree) ---
-   Induk dan anak dimasukkan dalam satu statement: FK self reference
-   divalidasi setelah statement selesai, jadi urutan baris aman. */
+/* --- Departments (4 level, untuk tes usp_Departments_GetTree) --- */
 INSERT INTO dbo.Departments (dept_id, dept_parentid, dept_name)
 SELECT v.ID, v.ParentID, v.Name
 FROM (VALUES
@@ -126,7 +119,7 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM dbo.Karyawan t WHERE t.KaryawanID = v.ID);
 GO
 
-/* --- DetailKaryawan (sebagian tanpa MiddleName/LastName untuk uji nama lengkap) --- */
+/* --- DetailKaryawan --- */
 INSERT INTO dbo.DetailKaryawan
     (KaryawanID, FirstName, MiddleName, LastName, EmailAddress, Phone,
      BirthDate, BirthPlace, MaritalStatus, Gender, Other, HP)
@@ -149,7 +142,7 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM dbo.DetailKaryawan t WHERE t.KaryawanID = v.ID);
 GO
 
-/* --- Anggota (termasuk 1 tidak valid dan 1 void untuk uji vw_AnggotaPlafond) --- */
+/* --- Anggota --- */
 INSERT INTO dbo.Anggota (AnggotaID, BranchID, KaryawanID, Plafond, isValid, void)
 SELECT v.ID, v.BranchID, v.KaryawanID, v.Plafond, v.isValid, v.void
 FROM (VALUES
@@ -165,7 +158,4 @@ FROM (VALUES
         ('AGT-0010', 'MKS01', 'K0011', N'PLF-SILVER',   1, 0)
      ) AS v (ID, BranchID, KaryawanID, Plafond, isValid, void)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.Anggota t WHERE t.AnggotaID = v.ID);
-GO
-
-PRINT 'DB_TestDeveloper: data contoh siap.';
 GO

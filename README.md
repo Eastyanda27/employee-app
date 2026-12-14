@@ -86,7 +86,8 @@ Query di akhir `02_index.sql` (`WHERE Isactive = 1 AND BranchID = 'JKT01'`) mema
 php -S localhost:8000 -t public public/index.php
 ```
 
-Buka http://localhost:8000. Cek koneksi database di http://localhost:8000/api/health.
+Buka http://localhost:8000. Menu di samping kiri berisi halaman untuk 10 tabel.
+Cek koneksi database di http://localhost:8000/api/health.
 
 ## API
 

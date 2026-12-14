@@ -1,6 +1,6 @@
 // Halaman Karyawan: daftar dengan paging dari server + form gabungan Karyawan & Detail.
 
-const pageSize = 10;
+const pageSize = 20;
 let page = 1;
 let totalRows = 0;
 let editingId = null; // null = tambah

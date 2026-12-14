@@ -1,0 +1,31 @@
+* 026788c (HEAD -> main, docs/final-readme) docs: add Git section and final notes to README
+* 0c54db9 Revert "feat(ui): show 20 karyawan per page"
+* ce36ec3 feat(ui): show 20 karyawan per page
+* c526b4c (origin/main) feat(db): add personal data for dummy karyawan
+*   99c61e9 Merge branch 'feature/frontend'
+|\  
+* \   b204afd Merge branch 'feature/backend'
+|\ \  
+| * | d70e440 (origin/feature/backend, feature/backend) docs: mark backend API as done in README
+| | | * fd9b174 (origin/feature/frontend, feature/frontend) feat(db): add personal data for dummy karyawan
+| | |/  
+| | * 7283d20 feat(ui): add karyawan page with combined employee and detail form
+| | * f01c4bd feat(ui): add CRUD pages for master tables
+| | * 2111fc0 feat(ui): add page layout, sidebar menu, and shared api helper
+| |/  
+|/|   
+* | d782e4f Merge branch 'feature/backend'
+|\| 
+| * 476f0f3 chore: stop tracking .env file
+| * 9f8ef8a chore: add environment config
+| * f095f2f feat(api): add models, controllers, routes, and Swagger docs for all tables
+| * df0b589 feat(api): add base model, validator, and controller with database error handling
+|/  
+*   c562ea8 Merge branch 'feature/database' into main
+|\  
+| * ed81f1a (origin/feature/database, feature/database) feat(db): add CRUD and reporting stored procedures
+| * 0a7b521 feat(db): add karyawan, anggota plafond, and branch count views
+| * 184a620 feat(db): add indexes and 10k dummy karyawan for index seek test
+| * 709cc3d feat(db): add DB_TestDeveloper schema with 10 tables and constraints
+|/  
+* bc00ee6 chore: initial project setup (PHP native + SQL Server)

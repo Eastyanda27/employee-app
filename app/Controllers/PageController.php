@@ -39,7 +39,9 @@ class PageController
             return;
         }
 
-        $this->render('master', self::MENU[$page], $page);
+        // karyawan punya halaman sendiri (form gabungan karyawan + detail)
+        $view = $page === 'karyawan' ? 'karyawan' : 'master';
+        $this->render($view, self::MENU[$page], $page);
     }
 
     private function render(string $view, string $title, string $active): void

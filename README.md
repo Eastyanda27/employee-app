@@ -2,7 +2,7 @@
 
 Aplikasi master data karyawan (10 tabel) untuk Test Developer Staff.
 
-Status: backend API sedang dikerjakan.
+Status: backend API selesai.
 
 ## Tech stack
 

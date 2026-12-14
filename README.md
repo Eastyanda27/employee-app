@@ -45,6 +45,41 @@ cp .env.example .env      # Windows: copy .env.example .env
 
 Isi `DB_HOST`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env` sesuai SQL Server Anda.
 
+### Setup database
+
+Jalankan script di folder `database/` secara berurutan (lewat `sqlcmd`, SSMS, atau DBeaver).
+Semua script aman dijalankan ulang.
+
+```bash
+sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\01_schema.sql
+sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\sample_data.sql
+```
+
+| File               | Isi                                                                    |
+|--------------------|------------------------------------------------------------------------|
+| `01_schema.sql`    | Database `DB_TestDeveloper` (compatibility level 130), 10 tabel, PK, FK, DEFAULT, CHECK |
+| `sample_data.sql`  | Data contoh: master data, 12 karyawan beserta detailnya, 10 anggota    |
+
+### Penyesuaian tipe kolom
+
+Pasangan tipe kolom foreign key di soal sudah cocok semua (misalnya `Karyawan.OfficeID nchar(8)` ke
+`TblOffice.OfficeID nchar(8)`, `Anggota.Plafond nchar(16)` ke `TblPlafond.PlafondID nchar(16)`),
+jadi **tidak ada tipe kolom yang diubah**. Keputusan yang perlu dicatat:
+
+- **Nullability.** Soal tidak menyebut `NULL`/`NOT NULL`. Kolom ID, kolom foreign key, deskripsi,
+  `FirstName`, `MaritalStatus`, `Gender`, flag bit, dan `ModifiedDate` dibuat `NOT NULL`.
+  `MiddleName`, `LastName`, `EmailAddress`, `Phone`, `BirthDate`, `BirthPlace`, `Other`, `HP`,
+  `BranchAddress`, dan `dept_parentid` (departemen puncak) boleh `NULL`.
+- **Keunikan `EmailAddress`.** Email boleh kosong, sedangkan `UNIQUE` constraint biasa hanya
+  mengizinkan satu baris `NULL`. Keunikan ditegakkan oleh unique filtered index
+  `WHERE EmailAddress IS NOT NULL` di `02_index.sql`.
+- **CHECK tambahan.** Selain `CK_TblPlafond_Amount` (`Amount >= 0`), ada
+  `CK_Departments_NotOwnParent`, `CK_DetailKaryawan_EmailAddress` (format dasar email), dan
+  `CK_DetailKaryawan_BirthDate` (tanggal lahir tidak di masa depan).
+- **Kolom `nchar`.** `nchar` selalu diisi spasi sampai panjang penuh. Perbandingan `=` di SQL Server
+  mengabaikan spasi di akhir, dan hasil query dirapikan dengan `RTRIM` (bukan `TRIM`, yang baru ada
+  di SQL Server 2017).
+
 ## Menjalankan
 
 ```bash
@@ -56,6 +91,7 @@ Buka `http://localhost:8000`. Cek koneksi database di `http://localhost:8000/api
 ## Struktur folder
 
 ```
+database/        Script SQL (schema, index, view, stored procedure) dan data contoh
 app/
   Core/          Env loader, koneksi database, router, helper respons JSON
   Controllers/   Controller halaman dan API
@@ -71,7 +107,7 @@ public/
 | Tahap | Isi                                                              | Branch               |
 |-------|------------------------------------------------------------------|----------------------|
 | 0     | Inisialisasi project (kerangka PHP, `.gitignore`, `.env.example`) | `main`               |
-| 1     | Schema 10 tabel + constraint (`01_schema.sql`)                   | `feature/database`   |
+| 1     | Schema 10 tabel + constraint (`01_schema.sql`) + data contoh     | `feature/database`   |
 | 2     | Index + 10.000 data dummy + execution plan (`02_index.sql`)      | `feature/database`   |
 | 3     | View (`03_views.sql`)                                            | `feature/database`   |
 | 4     | Stored procedure (`04_procedures.sql`), merge `--no-ff` ke `main` | `feature/database`   |

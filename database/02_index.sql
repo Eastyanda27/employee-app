@@ -81,6 +81,26 @@ BEGIN
 END
 GO
 
+/* 6. Data pribadi untuk karyawan dummy, supaya nama dan email tidak kosong
+   di halaman Karyawan. Nama diambil dari daftar kecil berdasarkan nomor ID,
+   email dibuat dari ID supaya tetap unik. */
+INSERT INTO dbo.DetailKaryawan (KaryawanID, FirstName, LastName, EmailAddress, BirthDate, MaritalStatus, Gender)
+SELECT k.KaryawanID,
+       CASE x.n % 10 WHEN 0 THEN 'Agus'  WHEN 1 THEN 'Bayu'  WHEN 2 THEN 'Dimas' WHEN 3 THEN 'Fajar' WHEN 4 THEN 'Hendra'
+                     WHEN 5 THEN 'Indah' WHEN 6 THEN 'Lina'  WHEN 7 THEN 'Maya'  WHEN 8 THEN 'Nadia' ELSE 'Putri' END,
+       CASE (x.n / 10) % 10 WHEN 0 THEN 'Saputra'  WHEN 1 THEN 'Hidayat' WHEN 2 THEN 'Nugroho' WHEN 3 THEN 'Setiawan'
+                            WHEN 4 THEN 'Kurniawan' WHEN 5 THEN 'Wibowo' WHEN 6 THEN 'Susanto' WHEN 7 THEN 'Gunawan'
+                            WHEN 8 THEN 'Halim'     ELSE 'Purnama' END,
+       LOWER(k.KaryawanID) + '@example.com',
+       DATEADD(DAY, -(x.n % 9000), CAST('2000-12-31' AS datetime)),
+       CASE WHEN x.n % 4 = 0 THEN 'S' ELSE 'M' END,
+       CASE WHEN x.n % 10 < 5 THEN 'L' ELSE 'P' END
+FROM dbo.Karyawan k
+CROSS APPLY (SELECT CAST(RIGHT(k.KaryawanID, 5) AS int) AS n) x
+WHERE k.KaryawanID LIKE 'DMY%'
+  AND NOT EXISTS (SELECT 1 FROM dbo.DetailKaryawan d WHERE d.KaryawanID = k.KaryawanID);
+GO
+
 /* Query untuk execution plan (screenshot di docs/execution-plan.png).
    Hasilnya Index Seek di IX_Karyawan_Isactive_BranchID. */
 SELECT KaryawanID, BranchID, Dept_ID, PositionID

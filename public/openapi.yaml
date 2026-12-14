@@ -1,0 +1,510 @@
+openapi: 3.0.3
+info:
+  title: Employee App API
+  version: 1.0.0
+  description: |
+    API master data karyawan (PHP native + SQL Server, semua akses data lewat stored procedure).
+
+    Semua response berbentuk `{ "status": bool, "message": string, "data": any }`.
+    Hanya GET (baca) dan POST (tambah/ubah/hapus).
+
+    Kode error: **404** data tidak ditemukan, **409** konflik (ID/email sudah ada, data masih dipakai,
+    referensi tidak ada), **422** validasi gagal (`data` berisi error per field).
+servers:
+  - url: /
+
+tags:
+  - name: Marital Status
+  - name: Gender Type
+  - name: Position
+  - name: Office
+  - name: Departments
+  - name: Plafond
+  - name: Branch
+  - name: Karyawan
+  - name: Detail Karyawan
+  - name: Anggota
+  - name: Laporan
+
+paths:
+  # ---------- Marital Status ----------
+  /api/marital-status:
+    get:
+      tags: [Marital Status]
+      summary: Daftar status pernikahan
+      parameters: [{ $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/marital-status/{id}:
+    get:
+      tags: [Marital Status]
+      summary: Detail status pernikahan
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/marital-status/add:
+    post:
+      tags: [Marital Status]
+      summary: Tambah status pernikahan
+      requestBody: { $ref: '#/components/requestBodies/MaritalStatus' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/marital-status/update/{id}:
+    post:
+      tags: [Marital Status]
+      summary: Ubah status pernikahan
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/MaritalStatus' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/marital-status/delete/{id}:
+    post:
+      tags: [Marital Status]
+      summary: Hapus status pernikahan
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Gender Type ----------
+  /api/gender-type:
+    get:
+      tags: [Gender Type]
+      summary: Daftar jenis kelamin
+      parameters: [{ $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/gender-type/{id}:
+    get:
+      tags: [Gender Type]
+      summary: Detail jenis kelamin
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/gender-type/add:
+    post:
+      tags: [Gender Type]
+      summary: Tambah jenis kelamin
+      requestBody: { $ref: '#/components/requestBodies/GenderType' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/gender-type/update/{id}:
+    post:
+      tags: [Gender Type]
+      summary: Ubah jenis kelamin
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/GenderType' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/gender-type/delete/{id}:
+    post:
+      tags: [Gender Type]
+      summary: Hapus jenis kelamin
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Position ----------
+  /api/position:
+    get:
+      tags: [Position]
+      summary: Daftar posisi
+      parameters: [{ $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/position/{id}:
+    get:
+      tags: [Position]
+      summary: Detail posisi
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/position/add:
+    post:
+      tags: [Position]
+      summary: Tambah posisi
+      requestBody: { $ref: '#/components/requestBodies/Position' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/position/update/{id}:
+    post:
+      tags: [Position]
+      summary: Ubah posisi
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/Position' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/position/delete/{id}:
+    post:
+      tags: [Position]
+      summary: Hapus posisi
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Office ----------
+  /api/office:
+    get:
+      tags: [Office]
+      summary: Daftar kantor
+      parameters: [{ $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/office/{id}:
+    get:
+      tags: [Office]
+      summary: Detail kantor
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/office/add:
+    post:
+      tags: [Office]
+      summary: Tambah kantor
+      requestBody: { $ref: '#/components/requestBodies/Office' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/office/update/{id}:
+    post:
+      tags: [Office]
+      summary: Ubah kantor
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/Office' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/office/delete/{id}:
+    post:
+      tags: [Office]
+      summary: Hapus kantor
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Departments ----------
+  /api/departments:
+    get:
+      tags: [Departments]
+      summary: Daftar departemen
+      parameters: [{ $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/departments/tree:
+    get:
+      tags: [Departments]
+      summary: Hierarki departemen (Level dan Path)
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/departments/{id}:
+    get:
+      tags: [Departments]
+      summary: Detail departemen
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/departments/add:
+    post:
+      tags: [Departments]
+      summary: Tambah departemen
+      requestBody: { $ref: '#/components/requestBodies/Department' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/departments/update/{id}:
+    post:
+      tags: [Departments]
+      summary: Ubah departemen
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/Department' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/departments/delete/{id}:
+    post:
+      tags: [Departments]
+      summary: Hapus departemen
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Plafond ----------
+  /api/plafond:
+    get:
+      tags: [Plafond]
+      summary: Daftar plafond
+      parameters: [{ $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/plafond/{id}:
+    get:
+      tags: [Plafond]
+      summary: Detail plafond
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/plafond/add:
+    post:
+      tags: [Plafond]
+      summary: Tambah plafond
+      requestBody: { $ref: '#/components/requestBodies/Plafond' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/plafond/update/{id}:
+    post:
+      tags: [Plafond]
+      summary: Ubah plafond
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/Plafond' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/plafond/delete/{id}:
+    post:
+      tags: [Plafond]
+      summary: Hapus plafond
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Branch ----------
+  /api/branch:
+    get:
+      tags: [Branch]
+      summary: Daftar cabang
+      parameters: [{ $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/branch/{id}:
+    get:
+      tags: [Branch]
+      summary: Detail cabang
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/branch/add:
+    post:
+      tags: [Branch]
+      summary: Tambah cabang
+      requestBody: { $ref: '#/components/requestBodies/Branch' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/branch/update/{id}:
+    post:
+      tags: [Branch]
+      summary: Ubah cabang
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/Branch' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/branch/delete/{id}:
+    post:
+      tags: [Branch]
+      summary: Hapus cabang
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Karyawan (form gabungan Karyawan + DetailKaryawan) ----------
+  /api/karyawan:
+    get:
+      tags: [Karyawan]
+      summary: Daftar karyawan per halaman
+      description: Hasil di `data` berisi `rows`, `total`, `page`, `pageSize`.
+      parameters:
+        - $ref: '#/components/parameters/search'
+        - { name: branch, in: query, schema: { type: string }, description: Filter BranchID }
+        - { name: active, in: query, schema: { type: integer, enum: [0, 1] }, description: Filter status aktif }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 10, maximum: 100 } }
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/karyawan/{id}:
+    get:
+      tags: [Karyawan]
+      summary: Detail karyawan beserta data detailnya
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/karyawan/add:
+    post:
+      tags: [Karyawan]
+      summary: Tambah karyawan + detail (satu transaksi)
+      requestBody: { $ref: '#/components/requestBodies/Karyawan' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/karyawan/update/{id}:
+    post:
+      tags: [Karyawan]
+      summary: Ubah karyawan + detail (satu transaksi)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/Karyawan' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/karyawan/delete/{id}:
+    post:
+      tags: [Karyawan]
+      summary: Hapus karyawan (ditolak jika masih terdaftar sebagai anggota)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Detail Karyawan ----------
+  /api/detail-karyawan:
+    get:
+      tags: [Detail Karyawan]
+      summary: Daftar detail karyawan
+      parameters: [{ $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/detail-karyawan/{id}:
+    get:
+      tags: [Detail Karyawan]
+      summary: Detail karyawan berdasarkan KaryawanID
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/detail-karyawan/add:
+    post:
+      tags: [Detail Karyawan]
+      summary: Tambah detail karyawan
+      requestBody: { $ref: '#/components/requestBodies/DetailKaryawan' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/detail-karyawan/update/{id}:
+    post:
+      tags: [Detail Karyawan]
+      summary: Ubah detail karyawan
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/DetailKaryawan' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/detail-karyawan/delete/{id}:
+    post:
+      tags: [Detail Karyawan]
+      summary: Hapus detail karyawan
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Anggota ----------
+  /api/anggota:
+    get:
+      tags: [Anggota]
+      summary: Daftar anggota (yang sudah void tidak ditampilkan)
+      parameters: [{ $ref: '#/components/parameters/search' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /api/anggota/{id}:
+    get:
+      tags: [Anggota]
+      summary: Detail anggota
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /api/anggota/add:
+    post:
+      tags: [Anggota]
+      summary: Tambah anggota
+      requestBody: { $ref: '#/components/requestBodies/Anggota' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/anggota/update/{id}:
+    post:
+      tags: [Anggota]
+      summary: Ubah anggota
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/Anggota' }
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '201': { $ref: '#/components/responses/Created' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/Invalid' } }
+  /api/anggota/delete/{id}:
+    post:
+      tags: [Anggota]
+      summary: Hapus anggota (soft delete, void = 1)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { $ref: '#/components/responses/Ok' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+
+  # ---------- Laporan ----------
+  /api/laporan/plafond-per-cabang:
+    get:
+      tags: [Laporan]
+      summary: Jumlah anggota dan total plafond per cabang dan posisi
+      responses: { '200': { $ref: '#/components/responses/Ok' } }
+
+components:
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    search:
+      name: search
+      in: query
+      required: false
+      schema: { type: string }
+
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        status: { type: boolean }
+        message: { type: string }
+        data: { nullable: true }
+    MaritalStatus:
+      type: object
+      required: [MaritalStatusID, MaritalStatusDescription]
+      properties:
+        MaritalStatusID: { type: string, maxLength: 10, example: S }
+        MaritalStatusDescription: { type: string, maxLength: 50, example: Belum Menikah }
+    GenderType:
+      type: object
+      required: [GenderTypeID, GenderTypeDescription]
+      properties:
+        GenderTypeID: { type: string, maxLength: 10, example: L }
+        GenderTypeDescription: { type: string, maxLength: 50, example: Laki-laki }
+    Position:
+      type: object
+      required: [PositionID, PositionDescription]
+      properties:
+        PositionID: { type: string, maxLength: 16, example: POS-STAFF }
+        PositionDescription: { type: string, maxLength: 100, example: Staff }
+    Office:
+      type: object
+      required: [OfficeID, OfficeDescription]
+      properties:
+        OfficeID: { type: string, maxLength: 8, example: OFC-HO }
+        OfficeDescription: { type: string, maxLength: 120, example: Kantor Pusat }
+    Department:
+      type: object
+      required: [dept_id, dept_name]
+      properties:
+        dept_id: { type: string, maxLength: 16, example: OPS-IT }
+        dept_parentid: { type: string, maxLength: 16, nullable: true, example: OPS }
+        dept_name: { type: string, maxLength: 100, example: Teknologi Informasi }
+    Plafond:
+      type: object
+      required: [PlafondID, Amount, PlafondDescription]
+      properties:
+        PlafondID: { type: string, maxLength: 16, example: PLF-GOLD }
+        Amount: { type: number, minimum: 0, example: 25000000 }
+        PlafondDescription: { type: string, maxLength: 100, example: Plafond Gold }
+    Branch:
+      type: object
+      required: [BranchID, BranchFullName]
+      properties:
+        BranchID: { type: string, maxLength: 10, example: JKT01 }
+        BranchFullName: { type: string, maxLength: 100, example: Cabang Jakarta Pusat }
+        BranchAddress: { type: string, maxLength: 200, nullable: true }
+    DetailKaryawan:
+      type: object
+      required: [KaryawanID, FirstName, MaritalStatus, Gender]
+      properties:
+        KaryawanID: { type: string, maxLength: 10, example: K0100 }
+        FirstName: { type: string, maxLength: 50, example: Budi }
+        MiddleName: { type: string, maxLength: 50, nullable: true }
+        LastName: { type: string, maxLength: 50, nullable: true, example: Santoso }
+        EmailAddress: { type: string, format: email, maxLength: 50, nullable: true, example: budi@example.com }
+        Phone: { type: string, maxLength: 50, nullable: true }
+        BirthDate: { type: string, format: date, nullable: true, example: '1995-05-01' }
+        BirthPlace: { type: string, maxLength: 200, nullable: true }
+        MaritalStatus: { type: string, maxLength: 10, example: S }
+        Gender: { type: string, maxLength: 10, example: L }
+        Other: { type: string, maxLength: 60, nullable: true }
+        HP: { type: string, maxLength: 100, nullable: true }
+    Karyawan:
+      allOf:
+        - $ref: '#/components/schemas/DetailKaryawan'
+        - type: object
+          required: [BranchID, Dept_ID, OfficeID, PositionID]
+          properties:
+            BranchID: { type: string, maxLength: 10, example: JKT01 }
+            Dept_ID: { type: string, maxLength: 16, example: FIN-ACC }
+            OfficeID: { type: string, maxLength: 8, example: OFC-HO }
+            PositionID: { type: string, maxLength: 16, example: POS-STAFF }
+            Isactive: { type: boolean, default: true }
+    Anggota:
+      type: object
+      required: [AnggotaID, BranchID, KaryawanID, Plafond]
+      properties:
+        AnggotaID: { type: string, maxLength: 20, example: AGT-0100 }
+        BranchID: { type: string, maxLength: 10, example: JKT01 }
+        KaryawanID: { type: string, maxLength: 10, example: K0001 }
+        Plafond: { type: string, maxLength: 16, example: PLF-GOLD }
+        isValid: { type: boolean, default: false }
+
+  requestBodies:
+    MaritalStatus: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MaritalStatus' } } } }
+    GenderType: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GenderType' } } } }
+    Position: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Position' } } } }
+    Office: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Office' } } } }
+    Department: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Department' } } } }
+    Plafond: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Plafond' } } } }
+    Branch: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Branch' } } } }
+    Karyawan: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Karyawan' } } } }
+    DetailKaryawan: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DetailKaryawan' } } } }
+    Anggota: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Anggota' } } } }
+
+  responses:
+    Ok:
+      description: Berhasil
+      content: { application/json: { schema: { $ref: '#/components/schemas/ApiResponse' } } }
+    Created:
+      description: Berhasil ditambahkan
+      content: { application/json: { schema: { $ref: '#/components/schemas/ApiResponse' } } }
+    NotFound:
+      description: Data tidak ditemukan
+      content: { application/json: { schema: { $ref: '#/components/schemas/ApiResponse' } } }
+    Conflict:
+      description: Konflik (ID/email sudah ada, data masih dipakai, referensi tidak ada)
+      content: { application/json: { schema: { $ref: '#/components/schemas/ApiResponse' } } }
+    Invalid:
+      description: Validasi gagal, `data` berisi pesan error per field
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiResponse' }
+          example: { status: false, message: Data tidak valid., data: { PositionID: PositionID wajib diisi. } }

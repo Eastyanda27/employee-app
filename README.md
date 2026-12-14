@@ -55,6 +55,7 @@ sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\01_schema.sql
 sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\sample_data.sql
 sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\02_index.sql -o NUL
 sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\03_views.sql
+sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\04_procedures.sql
 ```
 
 | File               | Isi                                                                    |
@@ -63,6 +64,32 @@ sqlcmd -S localhost\SQLEXPRESS -U sa -P <password> -b -i database\03_views.sql
 | `sample_data.sql`  | Data contoh: master data, 12 karyawan beserta detailnya, 10 anggota    |
 | `02_index.sql`     | 6 index (alasan di komentar SQL), 10.000 karyawan dummy `DMY00001`–`DMY10000`, query uji execution plan |
 | `03_views.sql`     | `vw_KaryawanLengkap`, `vw_AnggotaPlafond`, indexed view `vw_JumlahKaryawanPerCabang` |
+| `04_procedures.sql`| 46 stored procedure: CRUD 10 tabel (`GetList`, `Insert`, `Update`, `Delete`), prosedur khusus, 2 helper validasi |
+
+### Stored procedure
+
+Semua prosedur memakai awalan `usp_`, `SET NOCOUNT ON`, `TRY...CATCH`, dan melempar error lewat `THROW`.
+
+| Prosedur khusus                | Keterangan                                                                 |
+|--------------------------------|----------------------------------------------------------------------------|
+| `usp_Karyawan_Save`            | `@IsNew = 1` tambah, `0` ubah; `Karyawan` + `DetailKaryawan` dalam satu transaksi (`SET XACT_ABORT ON`, `ROLLBACK` di `CATCH`) |
+| `usp_Karyawan_GetPaged`        | Filter ke `#Filtered`, `@TotalRows OUTPUT` dihitung dari `#Filtered`, halaman lewat `OFFSET ... FETCH` |
+| `usp_Departments_GetTree`      | Hierarki dengan `Level` dan `Path`, diisi level per level ke `#Tree` memakai `WHILE` (tanpa CTE) |
+| `usp_Karyawan_Delete`          | Ditolak dengan error 50001 jika karyawan masih punya data di `Anggota`; `DetailKaryawan` ikut terhapus |
+| `usp_Anggota_Delete`           | Soft delete: `void = 1`; `usp_Anggota_GetList` menyembunyikan baris void kecuali `@IncludeVoid = 1` |
+| `usp_Laporan_PlafondPerCabang` | `#Step1` (anggota aktif + posisi + Amount) → `#Step2` (total per cabang & posisi) → hasil akhir + subtotal cabang |
+
+Kode error yang dilempar prosedur (dipetakan ke HTTP oleh backend):
+
+| Kode  | Arti                                         | HTTP |
+|-------|----------------------------------------------|------|
+| 50001 | Karyawan masih punya data di `Anggota`       | 409  |
+| 50002 | Data masih dipakai tabel lain                | 409  |
+| 50003 | ID sudah ada                                 | 409  |
+| 50004 | Data tidak ditemukan                         | 404  |
+| 50005 | Data referensi (foreign key) tidak ditemukan | 409  |
+| 50006 | Email sudah dipakai karyawan lain            | 409  |
+| 50007 | Nilai wajib kosong / tidak valid             | 422  |
 
 ### Catatan view
 
@@ -150,7 +177,7 @@ public/
 | 1     | Schema 10 tabel + constraint (`01_schema.sql`) + data contoh     | `feature/database`   |
 | 2     | Index + 10.000 data dummy + execution plan (`02_index.sql`)      | `feature/database`   |
 | 3     | View + indexed view (`03_views.sql`)                             | `feature/database`   |
-| 4     | Stored procedure (`04_procedures.sql`), merge `--no-ff` ke `main` | `feature/database`   |
+| 4     | 46 stored procedure (`04_procedures.sql`), merge `--no-ff` ke `main` | `feature/database` |
 | 5     | Core backend: base model, validasi, pemetaan error 409/422       | `feature/backend`    |
 | 6     | 10 model + 10 controller API                                     | `feature/backend`    |
 | 7     | Layout, menu, fungsi `api()` dan komponen CRUD generik           | `feature/frontend`   |
